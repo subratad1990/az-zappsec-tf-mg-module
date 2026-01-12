@@ -22,68 +22,56 @@ module "custom_management_groups" {
   root_management_group_display_name = "Zappsec Organization"
 
   # Custom management group structure
+  # Note: Management groups without a parent will attach to the root MG
   management_groups = {
-    # Level 1 - directly under root
+    # Level 1 - directly under root (no parent specified = uses root)
     platform = {
       display_name = "Platform"
-      parent_id    = null # Uses root as parent
-      parent_key   = null
     }
     landing-zone = {
       display_name = "Landing Zone"
-      parent_id    = null
-      parent_key   = null
     }
     sandbox = {
       display_name = "Sandbox"
-      parent_id    = null
-      parent_key   = null
     }
 
-    # Level 2 - children of platform (using parent_key)
+    # Level 2 - children of platform
+    # Use parent_management_group_name to reference another MG in this module
     security = {
-      display_name = "Security"
-      parent_id    = null
-      parent_key   = "platform" # References the 'platform' key above
+      display_name                 = "Security"
+      parent_management_group_name = "platform" # Simple name reference
     }
     connectivity = {
-      display_name = "Connectivity"
-      parent_id    = null
-      parent_key   = "platform"
+      display_name                 = "Connectivity"
+      parent_management_group_name = "platform"
     }
     management = {
-      display_name = "Management"
-      parent_id    = null
-      parent_key   = "platform"
+      display_name                 = "Management"
+      parent_management_group_name = "platform"
     }
     identity = {
-      display_name = "Identity"
-      parent_id    = null
-      parent_key   = "platform"
+      display_name                 = "Identity"
+      parent_management_group_name = "platform"
     }
 
     # Level 2 - children of landing-zone
     corp = {
-      display_name = "Corp"
-      parent_id    = null
-      parent_key   = "landing-zone"
+      display_name                 = "Corp"
+      parent_management_group_name = "landing-zone"
     }
     online = {
-      display_name = "Online"
-      parent_id    = null
-      parent_key   = "landing-zone"
+      display_name                 = "Online"
+      parent_management_group_name = "landing-zone"
     }
 
-    # Level 3 - children of corp
+    # Level 3 - children of corp (multi-level nesting)
     prod-corp = {
-      display_name = "Production Corp"
-      parent_id    = null
-      parent_key   = "corp" # References 'corp' which is a child of landing-zone
+      display_name                 = "Production Corp"
+      parent_management_group_name = "corp" # Corp is itself a child of landing-zone
     }
     dev-corp = {
-      display_name = "Development Corp"
-      parent_id    = null
-      parent_key   = "corp"
+      display_name                 = "Development Corp"
+      parent_management_group_name = "corp"
     }
   }
 

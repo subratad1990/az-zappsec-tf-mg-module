@@ -3,27 +3,27 @@ locals {
   default_level1_groups = var.use_default_alz_structure ? {
     for name in var.default_structure_config.level1_groups :
     name => {
-      display_name = title(replace(name, "-", " "))
-      parent_id    = null
-      parent_key   = null
+      display_name                 = title(replace(name, "-", " "))
+      parent_management_group_id   = null
+      parent_management_group_name = null
     }
   } : {}
 
   default_level2_platform_groups = var.use_default_alz_structure ? {
     for name in var.default_structure_config.platform_children :
     name => {
-      display_name = title(replace(name, "-", " "))
-      parent_id    = null
-      parent_key   = "platform"
+      display_name                 = title(replace(name, "-", " "))
+      parent_management_group_id   = null
+      parent_management_group_name = "platform"
     }
   } : {}
 
   default_level2_landingzone_groups = var.use_default_alz_structure ? {
     for name in var.default_structure_config.landing_zone_children :
     name => {
-      display_name = title(replace(name, "-", " "))
-      parent_id    = null
-      parent_key   = "landing-zone"
+      display_name                 = title(replace(name, "-", " "))
+      parent_management_group_id   = null
+      parent_management_group_name = "landing-zone"
     }
   } : {}
 
@@ -59,13 +59,13 @@ resource "azurerm_management_group" "management_groups" {
   name         = each.key
   display_name = each.value.display_name
 
-  # Parent determination logic:
-  # 1. If parent_id is specified (external reference), use it
-  # 2. If parent_key is specified (internal reference), look it up in mg_id_map
-  # 3. Otherwise use default parent (root if created, or existing_parent_management_group_id)
+  # Parent determination logic (priority order):
+  # 1. If parent_management_group_id is specified → use the full Azure resource ID directly (for attaching to existing external MGs)
+  # 2. If parent_management_group_name is specified → look up the ID from MGs created in this module
+  # 3. Otherwise → use the default parent (root MG created by this module, or existing_parent_management_group_id)
   parent_management_group_id = (
-    each.value.parent_id != null ? each.value.parent_id :
-    each.value.parent_key != null ? local.mg_id_map[each.value.parent_key] :
+    each.value.parent_management_group_id != null ? each.value.parent_management_group_id :
+    each.value.parent_management_group_name != null ? local.mg_id_map[each.value.parent_management_group_name] :
     local.default_parent_id
   )
 

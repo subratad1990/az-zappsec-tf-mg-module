@@ -26,21 +26,19 @@ module "new_platform_mgs" {
   create_root_management_group = false
 
   # Add new management groups under existing 'platform' MG
+  # Use parent_management_group_id to attach to existing external management groups
   management_groups = {
     cost-management = {
-      display_name = "Cost Management"
-      parent_id    = data.azurerm_management_group.platform.id # External reference
-      parent_key   = null
+      display_name               = "Cost Management"
+      parent_management_group_id = data.azurerm_management_group.platform.id # Full Azure resource ID
     }
     backup-dr = {
-      display_name = "Backup & DR"
-      parent_id    = data.azurerm_management_group.platform.id
-      parent_key   = null
+      display_name               = "Backup & DR"
+      parent_management_group_id = data.azurerm_management_group.platform.id
     }
     monitoring = {
-      display_name = "Monitoring"
-      parent_id    = data.azurerm_management_group.platform.id
-      parent_key   = null
+      display_name               = "Monitoring"
+      parent_management_group_id = data.azurerm_management_group.platform.id
     }
   }
 

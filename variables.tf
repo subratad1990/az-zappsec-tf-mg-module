@@ -29,13 +29,35 @@ variable "existing_management_group_names" {
 }
 
 variable "management_groups" {
-  description = "Map of management groups to create. Each can specify parent_id (external) or parent_key (internal reference)."
+  description = <<-EOT
+    Map of custom management groups to create beyond the default ALZ structure.
+
+    Each management group can specify its parent in one of three ways:
+    1. parent_management_group_name: Reference another MG in this same map (e.g., "platform")
+    2. parent_management_group_id: Full Azure resource ID of an existing external MG
+    3. Neither: Will attach to the root MG (or existing_parent_management_group_id if specified)
+
+    Example:
+      custom_app_mg = {
+        display_name = "Custom Applications"
+        parent_management_group_name = "online"  # Attach under the "online" MG
+      }
+  EOT
+
   type = map(object({
-    display_name = string
-    parent_id    = optional(string) # ID of existing external parent MG
-    parent_key   = optional(string) # Key reference to another MG in this map
+    display_name                 = string
+    parent_management_group_id   = optional(string) # Full Azure ID: /providers/Microsoft.Management/managementGroups/existing-mg
+    parent_management_group_name = optional(string) # Simple name reference to another MG in this module (e.g., "platform", "online")
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for k, v in var.management_groups :
+      (v.parent_management_group_id == null || v.parent_management_group_name == null)
+    ])
+    error_message = "Each management group can only specify either 'parent_management_group_id' OR 'parent_management_group_name', not both."
+  }
 }
 
 variable "use_default_alz_structure" {
