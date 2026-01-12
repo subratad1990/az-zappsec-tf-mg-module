@@ -1,0 +1,137 @@
+Azure Management Groups Terraform Module
+========================================
+
+Complete File Structure:
+
+az-zappsec-tf-mg-module/
+│
+├── Core Module Files
+│   ├── main.tf                      # Core logic, resource definitions, parent resolution
+│   ├── variables.tf                 # Input variable declarations
+│   ├── outputs.tf                   # Output definitions
+│   ├── data.tf                      # Data sources for existing MGs
+│   └── versions.tf                  # Terraform and provider version constraints
+│
+├── Documentation
+│   ├── README.md                    # Comprehensive documentation with all scenarios
+│   ├── QUICK_START.md               # Quick start guide for common use cases
+│   ├── SUMMARY.md                   # High-level module summary
+│   ├── ARCHITECTURE.md              # Detailed architecture and design principles
+│   └── MODULE_STRUCTURE.txt         # This file - complete structure overview
+│
+├── Configuration
+│   ├── .gitignore                   # Git ignore rules for Terraform files
+│   └── LICENSE                      # MIT License
+│
+└── Examples
+    ├── complete/                    # Default ALZ structure example
+    │   ├── main.tf
+    │   └── README.md
+    │
+    ├── custom-hierarchy/            # Custom hierarchy with nested structure
+    │   ├── main.tf
+    │   └── README.md
+    │
+    └── add-to-existing/             # Adding MGs to existing hierarchy
+        ├── main.tf
+        └── README.md
+
+Key Features:
+=============
+
+1. DEFAULT STRUCTURE (use_default_alz_structure = true)
+   Creates: Root → Platform → Security, Connectivity, Management, Identity
+           Root → Landing Zone, Decommissioned, Sandbox
+
+2. CUSTOM STRUCTURE (management_groups map)
+   Build any hierarchy with parent_key for internal references
+
+3. EXTEND EXISTING (create_root_management_group = false)
+   Add new MGs to existing hierarchy using parent_id
+
+4. FLEXIBLE PARENT RESOLUTION
+   Priority: parent_id → parent_key → default_parent_id
+
+How to Use from Values Repository:
+==================================
+
+Your separate repository structure:
+
+az-zappsec-tf-values/
+├── main.tf                          # Module source reference
+├── variables.tf                     # Variable declarations
+├── terraform.tfvars                 # Actual values (gitignored)
+├── backend.tf                       # State backend configuration
+└── environments/
+    ├── dev/terraform.tfvars
+    ├── staging/terraform.tfvars
+    └── prod/terraform.tfvars
+
+Example module reference in your main.tf:
+
+    module "management_groups" {
+      source = "git::https://github.com/your-org/az-zappsec-tf-mg-module.git?ref=v2.0.0"
+      
+      create_root_management_group = true
+      root_management_group_name   = "zappsec"
+      use_default_alz_structure    = true
+      
+      subscription_associations = {
+        security-prod = {
+          subscription_id       = var.security_subscription_id
+          management_group_name = "security"
+        }
+      }
+    }
+
+Quick Start Commands:
+====================
+
+1. Initial deployment with default structure:
+   terraform init
+   terraform plan
+   terraform apply
+
+2. Add new MGs to existing structure (in new module invocation):
+   - Set create_root_management_group = false
+   - Use data source to get existing parent MG ID
+   - Reference parent_id in management_groups
+
+3. View outputs:
+   terraform output management_group_ids
+   terraform output management_group_details
+
+Version Control Best Practices:
+===============================
+
+Module Repository (this repo):
+- Tag releases: v1.0.0, v2.0.0, etc.
+- Maintain CHANGELOG.md
+- Pin provider versions
+- Include comprehensive examples
+
+Values Repository (separate):
+- Store actual configuration values
+- Use .gitignore for sensitive data
+- Environment-specific tfvars files
+- Pin module version with ?ref=
+
+Next Steps:
+===========
+
+1. Push this repository to GitHub
+2. Create first release tag (v1.0.0 or v2.0.0)
+3. Create your values repository
+4. Reference module with pinned version
+5. Configure Azure backend for state
+6. Deploy to dev/test environment first
+7. Validate structure in Azure Portal
+8. Deploy to production
+
+Support:
+========
+
+- See README.md for detailed documentation
+- Check QUICK_START.md for common patterns
+- Review examples/ for working code
+- Read ARCHITECTURE.md for design details
